@@ -1,0 +1,14 @@
+{
+  "name": "odd-harness",
+  "owner": {
+    "name": "Mario Gutierrez"
+  },
+  "description": "Flujo de trabajo odd para Claude Code: carriles por tamaño, specs, fixes, seguridad, publicación e init.",
+  "plugins": [
+    {
+      "name": "odd",
+      "source": "./",
+      "description": "Carriles por tamaño, specs, fixes, seguridad, publicación e init de documentos base."
+    }
+  ]
+}
