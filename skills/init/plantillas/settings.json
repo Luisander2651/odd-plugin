@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "odd-harness": {
+      "source": "{{FUENTE_MARKETPLACE}}"
+    }
+  },
+  "enabledPlugins": {
+    "odd@odd-harness": true
+  }
+}
