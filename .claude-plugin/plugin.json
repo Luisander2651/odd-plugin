@@ -1,6 +1,6 @@
 {
   "name": "odd",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Flujo de trabajo con documentos para Claude Code: carriles por tamaño (cambio directo, fix, mini-spec y spec), seguridad, publicación y un init que genera los documentos base del proyecto.",
   "author": {
     "name": "Mario Gutierrez"

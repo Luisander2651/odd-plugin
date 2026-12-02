@@ -55,7 +55,7 @@ No hace falta escribir el comando: las skills se activan con lo que pides.
 ## Flujo típico
 
 1. **Arranque:** `/odd:init <idea>` en un repo nuevo, o `/odd:init adoptar` si el repo ya tiene documentos. Detecta stack, comandos y rutas, te hace pocas preguntas de configuración y genera los documentos base.
-   - Con una idea, sigue solo con `/odd:explorar`: de 2 a 4 rondas de hasta 5 preguntas, cada una con opciones y una recomendación (puedes contestar "lo que recomiendes"). Llena `funcionamiento.md`, `guia-tecnica.md`, `arquitectura.md`, decisiones, preguntas abiertas y seguridad, y te muestra un resumen antes de escribir. Lo que no contestes queda como pregunta abierta con su supuesto; nada se inventa en silencio.
+   - Con una idea, sigue solo con `/odd:explorar`: de 2 a 4 rondas de hasta 5 preguntas, que en Claude Code aparecen como **tandas de opciones para seleccionar** (selección simple o múltiple, la recomendada primero y "Other" para escribir otra cosa o "no sé"). Sin esa herramienta, por ejemplo con `claude -p`, las hace en texto y puedes contestar "1a, 2b, 3 lo que recomiendes". Llena `funcionamiento.md`, `guia-tecnica.md`, `arquitectura.md`, decisiones, preguntas abiertas y seguridad, y te muestra un resumen antes de escribir. Lo que no contestes queda como pregunta abierta con su supuesto; nada se inventa en silencio.
 2. **Diseño** (si hay): exportas o pegas el diseño de Claude Design y corres `/odd:diseno importar <ruta>`.
 3. **Mapa:** al final de la exploración (o con `/odd:spec mapa` si llenaste `funcionamiento.md` a mano) se proponen todos los specs por fase y se marca cuáles bloquea una pregunta abierta. Un módulo nuevo más adelante se define con `/odd:explorar <módulo>`.
 4. **Trabajo diario:** cada cosa entra por `/odd:cambio <qué>`. Te dice en una línea por qué carril va y sigue (abajo).
@@ -163,6 +163,7 @@ docs/arquitectura.md      componentes, capas y reglas A-n, flujos en Mermaid, in
 docs/seguridad.md         amenazas S-NN según el stack, herramientas, riesgos aceptados
 docs/deploy.md            entornos, semver, migraciones compatibles, pasos
 docs/versiones.md         notas de cada versión
+docs/consumo.md           lo escriben los hooks: costo de cada comando de odd
 docs/specs/               LEEME (mapa), plantilla, plantilla-mini
 docs/fixes/               LEEME (índice), plantilla, tarjeta
 diseno/LEEME.md           solo si hay o habrá diseño
@@ -175,7 +176,44 @@ Nunca sobrescribe un archivo que existe: en un `CLAUDE.md` o un `settings.json` 
 Claude Code te va a pedir dos permisos:
 
 - **Leer la carpeta del plugin**, donde están las plantillas. Sin ese permiso, `init` se detiene en vez de inventar las plantillas. Si corres Claude sin preguntas (por ejemplo `claude -p`), agrega `--add-dir <ruta del plugin>`.
-- **Escribir en `.claude/`** (`odd.md`, `settings.json` y `launch.json`). Claude Code protege esa carpeta, así que lo pide aparte.
+- **Escribir en `.claude/`** (`odd.md`, `settings.json`, `launch.json` y, si quieres costos, `odd-precios.json`). Claude Code protege esa carpeta, así que lo pide aparte.
+
+Las preguntas de `init` y de `explorar` aparecen como tandas de opciones para seleccionar (hasta 4 preguntas por tanda, la recomendada primero, opción múltiple donde aplica y "Other" para escribir). Sin esa herramienta, por ejemplo con `claude -p`, las hace en texto.
+
+## Consumo y costos
+
+El plugin trae **hooks en TypeScript** (`hooks/hooks.json` → `scripts/consumo-hook.ts`) que miden solos lo que cuesta cada parte del trabajo. Leen los historiales de Claude Code de tu computadora (`~/.claude/projects/…`) y no mandan nada a ningún lado. No hay que correr nada.
+
+| Qué se mide                                   | Dónde queda                                     |
+| --------------------------------------------- | ----------------------------------------------- |
+| Cada comando de odd: `init` (con su exploración y su mapa), `explorar`, `spec mapa`, `diseno`, `publicar`… | Una tabla por comando en `docs/consumo.md`      |
+| El trabajo en una rama `spec/…` o `fix/…`     | La sección **Consumo** de ese spec o fix        |
+
+Cada tabla trae, por modelo y por quién (sesión principal o cada agente): respuestas, tokens de entrada, lectura de caché, salida y minutos activos. Si existe `.claude/odd-precios.json`, agrega el **costo estimado en USD** y el total.
+
+**Cómo sabe qué es cada comando:**
+
+- Empieza cuando escribes `/odd:<comando>`, o cuando Claude activa una skill de odd sin que la escribas.
+- Lo que una skill llama por dentro cuenta en el mismo comando: `init` que sigue con `explorar` y el mapa es **un solo registro**, igual con un brief completo que con la entrevista.
+- Se actualiza al terminar cada respuesta y se cierra al empezar otro comando de odd, al terminar la sesión o cuando la skill corre `--cerrar` al final. Si reanudas la sesión (`claude --resume`), sigue contando el mismo comando.
+- La rama se toma de los historiales: todas las sesiones de esta computadora con esa rama, más sus agentes.
+
+**Costos:** `/odd:init` pregunta si quieres ver el costo en USD. Si dices que sí, crea `.claude/odd-precios.json` con los precios vigentes (USD por millón de tokens, por modelo o prefijo), con la fecha y la fuente de donde los tomó; si no puede verificarlos, los deja en 0 y te avisa. En un proyecto que ya existe, `/odd:init adoptar` hace la misma pregunta. El plugin no trae precios fijos para no dejar unos viejos; el total de cada tabla dice de qué fecha son.
+
+**A mano**, desde la carpeta del proyecto:
+
+```
+node "<carpeta del plugin>/scripts/consumo.ts" --rama spec/005-ajustes
+node "<carpeta del plugin>/scripts/consumo.ts" --desde 2026-12-01T15:00:00Z --hasta 2026-12-01T18:00:00Z
+node "<carpeta del plugin>/scripts/consumo.ts" --cerrar
+node "<carpeta del plugin>/scripts/consumo.ts" --guardar explorar --sesion <id> --desde <ISO> --hasta <ISO>
+```
+
+`--guardar` sirve para un comando que corriste antes de tener los hooks: escribe su tabla en `docs/consumo.md`. El id de la sesión es el nombre del `.jsonl` en `~/.claude/projects/<proyecto>/`; también puedes pedirle a Claude, en tu sesión, que lo busque y lo corra.
+
+**¿Gasta tokens?** El hook no: es un proceso de Node que no llama al modelo ni imprime nada en la conversación. Hay dos gastos chicos e indirectos: `--cerrar` al final de `init` y `explorar` es un comando que corre Claude (unos cientos de tokens, una vez), y en una rama de spec o fix, si Claude ya leyó ese documento en la sesión, Claude Code le avisa que la sección Consumo cambió después de cada respuesta.
+
+Requiere **Node 22.18 o más nuevo** (corre TypeScript sin compilar). Las pruebas: `node --test scripts/`. Solo cuenta las sesiones de la computadora donde se corre: si un spec se trabajó en dos, cada una agrega su tabla.
 
 ## Personalizar sin tocar el plugin
 
@@ -190,6 +228,7 @@ Todo lo propio del proyecto vive en `.claude/odd.md`. Las skills lo leen antes d
 | Carriles                       | Límites de S, M y L; se ajustan con el uso                                                   |
 | Modelos y delegación           | Si se delega en specs grandes y cómo preparar un worktree                                    |
 | Ramas y versiones              | Rama principal y qué rompe la compatibilidad                                                 |
+| Consumo                        | Dónde queda y cómo activar el costo estimado                                                 |
 | **Reglas adicionales por skill** | Lo que no cabe arriba, una subsección por skill. Si choca con la skill, manda el perfil   |
 
 **Idioma:** el perfil dice en qué idioma van documentos, código, commits y PR. Puede ser otro que el español (por ejemplo, inglés). Las rutas (`docs/decisiones.md`, `docs/specs/LEEME.md`…) y los nombres de las secciones del perfil se quedan en español, porque las skills los buscan así.
@@ -220,11 +259,36 @@ Si el repo ya tenía sus propias skills (`.claude/skills/spec`, `fix`…), convi
 | Los comandos `/odd:*` no aparecen                      | Revisa que el plugin esté instalado y habilitado (`/plugin`) y abre una sesión nueva                          |
 | El carril no te convence                               | Dilo en la conversación ("hazlo como spec"). Si pasa seguido con el mismo tipo de cambio, ajusta "Carriles" en el perfil |
 
+## Desarrollo del plugin
+
+- **Pruebas** del consumo: `node --test scripts/`.
+- **Formato:** Prettier con `.prettierrc.json` (comillas simples, 120 columnas, LF) para `.ts` y `.json`: `npx prettier --write "scripts/**/*.ts" "**/*.json"`.
+- **Validar** el plugin: `claude plugin validate .`.
+- **Saltos de línea:** `.gitattributes` deja LF en todos los equipos.
+- Al cambiar algo que los proyectos deban notar, sube `version` en `.claude-plugin/plugin.json`, anótalo en "Versiones" y crea la tag `vX.Y.Z`.
+
+## Versiones
+
+### 0.2.0
+
+- **Consumo y costos con hooks en TypeScript:** cada comando de odd queda en `docs/consumo.md` y cada rama de spec o fix en su sección Consumo. Costo en USD opcional con `.claude/odd-precios.json`, que `init` ofrece crear con precios vigentes y su fecha. `--guardar` para registrar comandos de antes de los hooks.
+- **Preguntas con opciones para seleccionar** en `explorar`, `init` y el mapa de specs, en tandas.
+- Plantillas de spec y fix con sección Consumo.
+- Prettier para el código del plugin.
+
+### 0.1.0
+
+- Skills `init` (crear, adoptar, `--copiar`), `explorar`, `cambio`, `spec` (con mapa), `fix`, `seguridad`, `publicar` y `diseno`; agentes `implementador` y `auxiliar`.
+- Carriles XS, S, M y L; mapa de specs con preguntas que bloquean; arquitectura con reglas de dependencia; CI y Publicación en la Fase 0; modo de despliegue en el perfil.
+
 ## Estructura del plugin
 
 ```
 .claude-plugin/           plugin.json y marketplace.json
 skills/                   init, explorar, cambio, spec, fix, seguridad, publicar, diseno
 skills/init/plantillas/   documentos base que copia init
+hooks/hooks.json          hooks de consumo (UserPromptSubmit, PostToolUse, Stop, SessionEnd)
+scripts/                  consumo.ts (librería y CLI), consumo-hook.ts, pruebas y odd-precios.ejemplo.json
+.prettierrc.json          formato del código del plugin
 agents/                   implementador, auxiliar
 ```
