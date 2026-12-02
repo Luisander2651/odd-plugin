@@ -84,3 +84,12 @@
 ## Notas de implementación
 
 <!-- Al terminar: qué cambió respecto al plan y por qué, qué hizo cada agente, qué se corrigió en la revisión y qué quedó sin probar. -->
+
+### Consumo
+
+<!-- La tabla la escriben solos los hooks de odd al terminar cada respuesta en la rama del spec (tokens por modelo y por quién, minutos activos y, si existe .claude/odd-precios.json, costo estimado). Si se trabajó en otra computadora, la tabla de esa computadora se agrega al hacer merge. Abajo, a mano: -->
+
+- **Tareas en paralelo:** cuáles, y cuánto tardó la más larga contra la suma de todas (o "no se delegó").
+- **Correcciones de la sesión principal a lo delegado:** cuántas y cuáles.
+- **Vueltas de retrabajo:** cuántas veces se le regresó algo a un agente.
+

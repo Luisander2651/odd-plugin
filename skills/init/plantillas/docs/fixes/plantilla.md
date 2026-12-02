@@ -48,3 +48,8 @@
 ## Notas de la corrección
 
 <!-- Al terminar: qué cambió respecto a lo propuesto y qué quedó sin probar. -->
+
+### Consumo
+
+<!-- La escriben solos los hooks de odd en la rama del fix. En la tarjeta se agrega al final. -->
+

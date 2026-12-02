@@ -34,3 +34,8 @@
 ## Notas de implementación
 
 <!-- Al terminar: qué cambió respecto a lo previsto y qué quedó sin probar. Seguridad: resultado o por qué no aplica. -->
+
+### Consumo
+
+<!-- La escriben solos los hooks de odd en la rama del spec. -->
+

@@ -80,6 +80,15 @@ Límites para clasificar un cambio (`/odd:cambio`). Se ajustan con el uso.
 - **Publicación:** {{MODO_DESPLIEGUE}} <!-- "manual" (los comandos de docs/deploy.md desde el equipo) o "Action por tag" (subir la tag vX.Y.Z dispara el workflow que publica); "por decidir" hasta el spec de Publicación -->
 - **Procedimiento:** `docs/deploy.md`.
 
+## Consumo
+
+Lo miden solos los hooks del plugin; no hay que correr nada.
+
+- **Cada comando de odd** que no es un spec o fix (init con su exploración, explorar, spec mapa, diseno, publicar…): una tabla en `docs/consumo.md`.
+- **Cada rama `spec/…` o `fix/…`:** la sección **Consumo** de su documento.
+- **Costo estimado:** solo si existe `.claude/odd-precios.json` (precios en USD por millón de tokens, por modelo; formato en `scripts/odd-precios.ejemplo.json` del plugin). Sin ese archivo, solo tokens y minutos.
+- Solo cuenta las sesiones de esta computadora.
+
 ## Reglas adicionales por skill
 
 Lo propio del proyecto que no cabe arriba. Cada skill lee su subsección y la sigue además de sus pasos; si choca con la skill, manda lo de aquí.
@@ -90,7 +99,7 @@ Lo propio del proyecto que no cabe arriba. Cada skill lee su subsección y la si
 
 ### spec
 
-<!-- p. ej. "leer la lógica del prototipo en …", "llenar Consumo con `node scripts/consumo.ts`" -->
+<!-- p. ej. "leer la lógica del prototipo en …" -->
 
 ### fix
 
