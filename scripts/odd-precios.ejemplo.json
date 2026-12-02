@@ -1,0 +1,23 @@
+{
+  "_nota": "Lo copia /odd:init (o /odd:init adoptar) a .claude/odd-precios.json con los precios vigentes de la página de precios de Anthropic, en USD por millón de tokens. La llave es el modelo o un prefijo (claude-opus-5 cubre claude-opus-5-5). Las llaves que empiezan con _ no son modelos.",
+  "_fecha": "AAAA-MM-DD",
+  "_fuente": "https://www.anthropic.com/pricing",
+  "claude-opus-5": {
+    "entrada": 0,
+    "escrituraCache": 0,
+    "lecturaCache": 0,
+    "salida": 0
+  },
+  "claude-sonnet-5": {
+    "entrada": 0,
+    "escrituraCache": 0,
+    "lecturaCache": 0,
+    "salida": 0
+  },
+  "claude-haiku-5": {
+    "entrada": 0,
+    "escrituraCache": 0,
+    "lecturaCache": 0,
+    "salida": 0
+  }
+}
