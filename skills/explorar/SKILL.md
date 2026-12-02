@@ -15,8 +15,25 @@ La meta es que, al terminar, alguien pueda redactar el primer spec sin volver a 
 
 ## Cómo preguntar
 
-- **Rondas cortas:** de 2 a 4 rondas, con **no más de 5 preguntas** cada una, en un solo mensaje por ronda.
-- **Cada pregunta trae opciones y tu recomendación**, con la razón en una línea. Ejemplo: "¿Un usuario o varios? a) uno solo, sin cuentas; b) cuentas con correo y contraseña; c) inicio con Google. Recomiendo b: una API de hábitos se usa desde varios dispositivos."
+**Pregunta con opciones para seleccionar, no en texto.** Si tienes la herramienta `AskUserQuestion` (en Claude Code está; si es diferida, cárgala primero con `ToolSearch` y `select:AskUserQuestion`), cada ronda se hace con ella, en **tandas**:
+
+- **Una tanda = una llamada** con hasta **4 preguntas**. Una ronda de 5 preguntas son dos tandas. Antes de cada tanda escribe en una línea qué ronda es y los supuestos que tomaste (para que los corrijan con "Other").
+- **Cada pregunta**, completa y entendible sola (quien la lee no ve tu texto de antes):
+  - `header` corto (máximo 12 caracteres): "Roles", "Módulos", "Stack", "Zona horaria";
+  - de **2 a 4 opciones**, cada una con `label` de pocas palabras y `description` con la consecuencia en una línea;
+  - **tu recomendación es la primera opción**, con " (Recomendado)" al final del `label`;
+  - `multiSelect: true` cuando se pueden elegir varias: módulos de la primera versión, integraciones, dominios de riesgo alto, qué queda fuera. Si hay más de 4 candidatos, agrupa ("Recordatorios y notificaciones") o deja los menos probables para "Other";
+  - para comparar stacks o arquitecturas, usa `preview` con un esquema corto (capas, servicios) en cada opción.
+- **"Other" siempre está** (lo agrega la herramienta): ahí el usuario escribe su respuesta, "no sé" o un cambio. "No sé" y las preguntas que no contestó van a preguntas abiertas con tu supuesto.
+- Lo que necesita texto libre (el nombre del producto, para quién es en una línea) no va en la herramienta: propón tu lectura como primera opción ("Personas que quieren llevar sus hábitos diarios") y deja "Other" para corregirla.
+- Las respuestas llegan juntas al final de la tanda. Si una respuesta cambia lo que ibas a preguntar en la siguiente tanda, ajústala antes de hacerla.
+
+**Sin la herramienta** (por ejemplo, `claude -p` o una superficie que no la tiene), haz lo mismo en texto: una ronda por mensaje, preguntas numeradas, opciones con letra, la recomendada marcada, y que se pueda contestar "1a, 2b, 3 lo que recomiendes".
+
+Reglas para las dos formas:
+
+- **Rondas cortas:** de 2 a 4 rondas, con **no más de 5 preguntas** cada una.
+- **Cada pregunta trae opciones y tu recomendación**, con la razón en una línea. Ejemplo: "¿Un usuario o varios? Cuentas con correo y contraseña (Recomendado): una API de hábitos se usa desde varios dispositivos · Uno solo, sin cuentas · Inicio con Google".
 - Se vale contestar "lo que recomiendes", "no sé" o saltarse una. **Lo recomendado y aceptado es decisión; lo no contestado va a preguntas abiertas con su supuesto.** Nunca lo inventes en silencio.
 - No preguntes lo que puedes deducir de la idea o del repo; dilo como supuesto en la ronda siguiente para que lo corrijan.
 - Pregunta por lo que cambia el diseño del sistema, no por detalles de pantalla.
@@ -50,7 +67,7 @@ Agrupa: si son más de 5 preguntas, deja las de los módulos de fases posteriore
 
 ## Ronda 4: confirmación
 
-Presenta un **resumen** de lo que vas a escribir: módulos con sus reglas principales, decisiones tomadas, preguntas abiertas con su supuesto, stack y dominios de riesgo alto. **Detente y espera el "sí".** Si corrigen algo, ajusta y vuelve a mostrar solo lo que cambió.
+Presenta un **resumen** de lo que vas a escribir: módulos con sus reglas principales, decisiones tomadas, preguntas abiertas con su supuesto, stack y dominios de riesgo alto. Después pide la confirmación con `AskUserQuestion` (si la tienes): una pregunta "¿Escribo los documentos con este resumen?" con las opciones "Sí, escríbelos (Recomendado)" y "Quiero corregir algo" (el detalle va en "Other"). **Detente y espera el "sí".** Si corrigen algo, ajusta y vuelve a mostrar solo lo que cambió.
 
 ## Escribir
 
@@ -79,3 +96,4 @@ En modo módulo, el mapa solo agrega los specs del módulo, en la fase y posici�
 - Todo en el idioma del perfil (o el de la conversación, si aún no hay perfil).
 - Nada de código: solo documentos.
 - No hagas commit salvo que lo pidan.
+- **Consumo:** Al terminar todo el flujo (después del mapa, si lo hubo), cierra el registro de consumo del comando: `node "<carpeta del plugin>/scripts/consumo.ts" --cerrar` (la carpeta del plugin está dos niveles arriba de este archivo), desde la carpeta del proyecto. Deja la tabla final en `docs/consumo.md`. Si no se puede correr, no pasa nada: el registro se cierra solo al empezar otro comando de odd o al terminar la sesión. Si te llamó `init`, cuenta dentro del mismo registro.

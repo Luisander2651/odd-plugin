@@ -17,7 +17,7 @@ Si no se pasa argumento pero el repo ya tiene `docs/decisiones.md`, `docs/specs/
 
 ## Regla de oro
 
-**Nunca sobrescribas un archivo que existe.** Si el archivo de destino existe, en Crear se salta y se informa; en Adoptar se compara y se propone qué agregarle. Antes de escribir nada, muestra la lista de archivos que vas a crear y los que vas a modificar, y espera un "sí".
+**Nunca sobrescribas un archivo que existe.** Si el archivo de destino existe, en Crear se salta y se informa; en Adoptar se compara y se propone qué agregarle. Antes de escribir nada, muestra la lista de archivos que vas a crear y los que vas a modificar, y espera un "sí" (con `AskUserQuestion` si la tienes: "Sí, escríbelos (Recomendado)" o "Quiero cambiar algo").
 
 ## 1. Detectar
 
@@ -31,7 +31,7 @@ Sin preguntar nada todavía, revisa el repo:
 
 ## 2. Preguntar lo mínimo
 
-En **un solo mensaje**, muestra lo que detectaste (stack, comandos, rutas) para que lo corrijan, y pregunta solo lo que no se puede detectar. Son preguntas de **configuración**; las del producto (módulos, reglas, stack de un proyecto nuevo) las hace `odd:explorar` en el paso 5. Si el repo está vacío y hay una idea, los comandos y el stack se marcan "lo define la exploración":
+Muestra en un mensaje lo que detectaste (stack, comandos, rutas) para que lo corrijan, y pregunta solo lo que no se puede detectar. **Usa `AskUserQuestion`** si la tienes (si es diferida, cárgala con `ToolSearch`, `select:AskUserQuestion`): tandas de hasta 4 preguntas, de 2 a 4 opciones cada una, tu recomendación primero con " (Recomendado)", y `multiSelect` en los dominios de riesgo alto. Lo que es texto libre (nombre, quién aprueba) va como primera opción con tu propuesta y "Other" para corregirla. Sin la herramienta, todo en un solo mensaje con preguntas numeradas. Son preguntas de **configuración**; las del producto (módulos, reglas, stack de un proyecto nuevo) las hace `odd:explorar` en el paso 5. Si el repo está vacío y hay una idea, los comandos y el stack se marcan "lo define la exploración":
 
 1. Nombre del proyecto y qué es, en una línea.
 2. Quién aprueba (specs, fixes con riesgo, publicaciones) y quién más lee los documentos sin programar.
@@ -41,6 +41,7 @@ En **un solo mensaje**, muestra lo que detectaste (stack, comandos, rutas) para 
 6. ¿De dónde se instala el plugin para este repo? (ruta local o `usuario/repositorio` de GitHub).
 7. ¿Hay un diseño de referencia (Claude Design u otro)? Si ya está en el repo, di dónde lo viste; si no, pregunta si lo van a traer.
 8. ¿Cómo se publica a producción: **manual** (comandos desde el equipo) o **Action por tag** (subir `vX.Y.Z` dispara un workflow)? Recomienda Action por tag si el repo está en GitHub. Se vale "por decidir": lo decide el spec de Publicación.
+9. ¿Quieres ver el **costo en USD** en las tablas de consumo (`docs/consumo.md` y la sección Consumo de cada spec)? Recomienda sí. Sin precios, las tablas muestran solo tokens y minutos.
 
 Si el usuario dice "usa lo que detectaste", llena lo que falte con "—" y sigue.
 
@@ -65,6 +66,7 @@ Con las respuestas, arma cada archivo desde su plantilla:
 | `docs/specs/*`                   | `docs/specs/` (LEEME, plantilla, plantilla-mini) |
 | `docs/fixes/*`                   | `docs/fixes/` (LEEME, plantilla, tarjeta) |
 | `diseno/LEEME.md`                | `diseno/LEEME.md` (solo si hay o habrá diseño) |
+| `../../scripts/odd-precios.ejemplo.json` | `.claude/odd-precios.json` (solo si la respuesta 9 es sí) |
 
 Al llenar:
 
@@ -78,6 +80,11 @@ Al llenar:
   - **Hay diseño en el repo:** llena la sección "Diseño" del perfil y `diseno/LEEME.md` con lo que encuentres (carpeta, archivo principal, fuente si aparece). Si es HTML, agrega a `.claude/launch.json` una configuración `"diseno"` que lo sirva (por ejemplo `npx -y serve <carpeta> -l <puerto libre>`), sin tocar las que ya existan, y pon en "Cómo verlo" que se abre con esa configuración. Agrega en `docs/decisiones.md` la decisión 002: "El diseño es la referencia de pantallas; si choca con una decisión, manda la decisión, y apartarse de él es un cambio al diseño". Sugiere `/odd:diseno importar` si la lógica embebida necesita una copia legible.
   - **Lo van a traer después:** crea solo `diseno/LEEME.md`, deja la sección del perfil en "—" y di que se importa con `/odd:diseno importar`.
   - **No hay diseño:** no crees `diseno/` y deja la sección del perfil en "—".
+- **`.claude/odd-precios.json`** (respuesta 9 sí): toma la estructura del ejemplo del plugin y pon los precios **vigentes** en USD por millón de tokens de cada familia de modelos que se use (entrada, escritura de caché, lectura de caché y salida):
+  - sácalos de la página oficial de precios de Anthropic (usa tu herramienta para leer páginas web si la tienes) o de la documentación de precios que tengas cargada en la sesión;
+  - pon `"_fecha": "AAAA-MM-DD"` (hoy) y `"_fuente": "<de dónde salieron>"`; borra `_nota`;
+  - **nunca los inventes ni los pongas de memoria sin verificarlos:** si no puedes confirmarlos, crea el archivo con los precios en 0, dilo en el informe y pide al usuario que los llene;
+  - si el archivo ya existe, no lo reemplaces: di la fecha que tiene y ofrece actualizarlo.
 - **`CLAUDE.md` existente:** no lo reemplaces. Propón agregar solo las secciones que falten ("Cómo se trabaja (plugin odd)" sobre todo) y muestra el texto antes.
 
 Después:
@@ -102,6 +109,7 @@ Para un repo que ya trabaja con documentos propios (por ejemplo, un repo que ya 
    - en los índices `LEEME.md`, una columna "Tamaño" o "Formato" y la explicación de los dos tamaños (las filas existentes quedan como L o completo);
    - en el índice de specs, las columnas "Depende de" y "Preguntas" si no las tiene (llénalas desde las notas de cada fila), y en `preguntas-abiertas.md`, "Bloquea" y "Afecta con supuesto". **Si el índice está vacío o solo tiene lo redactado**, ofrece `/odd:spec mapa`;
    - en `CLAUDE.md`, la sección de carriles y `/odd:cambio`;
+   - si no existe `.claude/odd-precios.json`, haz la pregunta 9 (costo en USD) y, si dice que sí, créalo como en el paso 3;
    - documentos que falten por completo (por ejemplo `versiones.md`, `preguntas-abiertas.md` o `arquitectura.md`). **`arquitectura.md`** no se crea vacío en un repo con código: se arma desde lo que hay (carpetas, la estructura de `guia-tecnica.md`, decisiones de arquitectura, servicios externos que aparecen en el código y la configuración), y lo que no se pueda deducir se marca "por confirmar";
    - **diseño:** si ya hay una carpeta de diseño (por ejemplo `diseno/` con su LEEME) o reglas del prototipo en `CLAUDE.md`, llena la sección "Diseño" del perfil desde ahí y conserva su LEEME; agrega solo la tabla "Copias" si no la tiene.
 4. **Skills locales que duplican las del plugin** (`.claude/skills/spec`, `fix`, `seguridad`, `publicar`, y agentes `implementador`/`auxiliar`): compáralas con las del plugin y lista lo que tengan de propio que el perfil todavía no recoja. Propón moverlo al perfil o a `docs/` y, **solo con un sí explícito**, quitar las copias locales. Mientras convivan, las locales se llaman `/spec` y las del plugin `/odd:spec`.
@@ -116,3 +124,4 @@ Para trabajar sin instalar el plugin: además de lo anterior, copia `skills/camb
 - Todo en el idioma que elija el usuario.
 - Nada de secretos, cuentas ni IDs reales en las plantillas genéricas; solo en el perfil del proyecto y si el usuario los da.
 - No hagas commit, push ni PR salvo que se pida.
+- **Consumo:** Al terminar todo el flujo (después del mapa, si lo hubo), cierra el registro de consumo del comando: `node "<carpeta del plugin>/scripts/consumo.ts" --cerrar` (la carpeta del plugin está dos niveles arriba de este archivo), desde la carpeta del proyecto. Deja la tabla final en `docs/consumo.md`. Si no se puede correr, no pasa nada: el registro se cierra solo al empezar otro comando de odd o al terminar la sesión. Si `init` sigue con `explorar`, ciérralo solo al final de `explorar`.

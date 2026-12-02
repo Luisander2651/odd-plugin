@@ -95,7 +95,7 @@ El índice de `docs/specs/LEEME.md` es el mapa de **todo** lo que falta construi
      Si el proyecto ya decidió no tener alguno, no lo propongas y dilo en una línea.
 4. **Cruza cada spec con las preguntas abiertas.** Por cada pregunta, decide si **bloquea** el spec (no se puede redactar sin la respuesta: faltan los datos que crea o la regla central que implementa) o solo lo **afecta** (se redacta con el supuesto). Ante la duda, propón "afecta" y dilo. Un spec con alguna pregunta que lo bloquea queda en **Bloqueado**.
 5. Si una pregunta apunta a módulos y no a specs, reescribe su "Bloquea" y "Afecta con supuesto" con los números de spec.
-6. **Presenta la propuesta** en un mensaje: las fases con sus specs y estados, y aparte la lista de bloqueos (`P-01 bloquea 004, 006 y 009`). Pregunta solo las dudas de "bloquea o afecta". **Detente y espera.**
+6. **Presenta la propuesta** en un mensaje: las fases con sus specs y estados, y aparte la lista de bloqueos (`P-01 bloquea 004, 006 y 009`). Las dudas de "bloquea o afecta" y el visto bueno van con `AskUserQuestion` si la tienes (una pregunta por duda, opciones "Solo afecta (Recomendado)" / "Bloquea", o al revés según tu recomendación). **Detente y espera.**
 7. Con el visto bueno: escribe las tablas por fase en `docs/specs/LEEME.md` (conserva las filas que ya existen, con su estado) y las columnas "Bloquea" y "Afecta con supuesto" en `docs/preguntas-abiertas.md`. Una línea en `docs/progreso.md`. Es un cambio de documentación: rama `docs/mapa-specs` con su PR, o commit en la rama actual si así se trabaja.
 
 ## Responder una pregunta
@@ -143,7 +143,7 @@ La sesión principal **orquesta**: divide el spec en tareas, asigna cada una por
 
 1. Revisa el diff de cada agente contra el spec, las reglas técnicas y las reglas de dependencia de `docs/arquitectura.md`. Si algo no cumple, corrígelo o devuélvelo con lo que falta.
 2. Junta los cambios en la rama del spec y corre **todas** las pruebas, lint y formato.
-3. En Notas de implementación, anota qué hizo cada agente y qué se corrigió en la revisión.
+3. En Notas de implementación, anota qué hizo cada agente y qué se corrigió en la revisión. La tabla de **Consumo** la escriben los hooks de odd; tú llenas debajo las tareas en paralelo, las correcciones a lo delegado y las vueltas de retrabajo.
 
 ## Reglas
 
